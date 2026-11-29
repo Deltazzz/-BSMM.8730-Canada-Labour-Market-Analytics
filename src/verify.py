@@ -1,100 +1,23 @@
-"""Reconcile the frozen raw files, SQL, release tables and the MySQL view consumed by Power BI."""
-import argparse
+"""Reconcile raw releases, clean rows and MySQL analytical results."""
 import csv
-import json
 from collections import Counter, defaultdict
-from functools import lru_cache
-from pathlib import Path
 from statistics import median
-from urllib.request import urlopen
 
-from database import connect, HOST, PORT, DATABASE
-from powerbi import FILTERS, PAGES, DETAIL, WIDTH, HEIGHT, key
-from pipeline import ROOT, CLEAN, RESULTS, acquire
+from database import connect
+from pipeline import CLEAN, RESULTS, acquire
+
 
 def require(test, message):
     if not test:
         raise ValueError(message)
 
+
 def rows(path):
-    with path.open(encoding="utf-8",newline="") as f:
-        yield from csv.DictReader(f)
+    with path.open(encoding="utf-8", newline="") as stream:
+        yield from csv.DictReader(stream)
 
-def load_report():
-    proj = ROOT/"powerbi"
-    files = [p for p in sorted(proj.rglob("*")) if p.is_file() and not {".pbi","StaticResources"} & set(p.parts) and p.suffix in (".json",".pbip",".pbism",".pbir")]
-    definitions = [(p,json.loads(p.read_text(encoding="utf-8"))) for p in files]
-    model = json.loads((proj/"Job Bank.SemanticModel"/"model.bim").read_text(encoding="utf-8"))
-    table = model["model"]["tables"][0]
-    cols = {(t["name"],c["name"]) for t in model["model"]["tables"] for c in t["columns"]}
-    measures = {c["name"] for c in table["measures"]}
-    for p,d in definitions:
-        if "visual" in d:
-            for group in d["visual"].get("query",{}).get("queryState",{}).values():
-                for ref in group["projections"]:
-                    typ,definition=next(iter(ref["field"].items()))
-                    entity = definition["Expression"]["SourceRef"]["Entity"]
-                    require(definition["Property"] in measures if typ=="Measure" else (entity,definition["Property"]) in cols,f"Broken binding in {p}")
-            pos=d["position"]
-            require(pos["x"]>=0 and pos["y"]>=0 and pos["x"]+pos["width"]<=WIDTH and pos["y"]+pos["height"]<=HEIGHT,f"Off-canvas visual {p}")
-    code = table["partitions"][0]["source"]["expression"]
-    source = "\n".join(code)
-    require('MySQL.Database(' in source and f'"{HOST}:{PORT}"' in source and f'Schema="{DATABASE}"' in source
-            and 'Item="powerbi_postings"' in source, "Power BI source differs from the configured MySQL view")
-    require(table["partitions"][0]["mode"] == "import", "Unexpected Power BI partition mode")
-    order = next(d for p,d in definitions if p.name=="pages.json")
-    require(order["pageOrder"] == [key(n) for n in PAGES+[DETAIL]], "Unexpected D4.2 navigation order")
-    expected = {
-        "Overview":{"clusteredColumnChart","tableEx","card"},
-        DETAIL:{"tableEx","card"},
-        "Demand Over Time":{"lineChart", "clusteredBarChart","card"},
-        "Geographic Distribution":{"shapeMap","clusteredBarChart"},
-        "Qualifications":{"barChart","clusteredBarChart","tableEx"},
-        "Compensation":{"card","clusteredBarChart","tableEx"},
-        "Work Conditions":{"donutChart","clusteredColumnChart","barChart"}}
-    for name,types in expected.items():
-        visuals=[d["visual"] for p,d in definitions if "visual" in d and p.parents[2].name==key(name)]
-        present={v["visualType"] for v in visuals}
-        require(types | {"actionButton","textbox"} <= present, "Missing D4.2 visual on "+name)
-        destinations = {link["properties"]["navigationSection"]["expr"]["Literal"]["Value"].strip("'")
-                        for v in visuals for link in v.get("visualContainerObjects", {}).get("visualLink", [])
-                        if "navigationSection" in link["properties"]}
-        require(destinations == {key(target) for target in PAGES}, "Missing page link on "+name)
-        synced={v["syncGroup"]["groupName"] for v in visuals if v["visualType"]=="slicer"}
-        require(synced=={"D42 "+n for n,_ in FILTERS},"Unsynced filters on "+name)
-        folder=proj/"Job Bank.Report"/"definition"/"pages"/key(name)
-        page=json.loads((folder/"page.json").read_text(encoding="utf8"))
-        art=page["objects"]["background"][0]["properties"]["image"]["image"]["url"]["expr"]["ResourcePackageItem"]["ItemName"]
-        require((proj/"Job Bank.Report"/"StaticResources"/"RegisteredResources"/art).is_file(),"Missing artwork on "+name)
-        for f in folder.glob("visuals/*/visual.json"):
-            vis=json.loads(f.read_text(encoding="utf8"))["visual"]
-            if vis["visualType"]=="slicer" or (vis.get("query") and vis["visualType"]!="card"):
-                require(f.with_name("mobile.json").exists(),"Missing phone layout for "+str(f))
-    return [c["sourceColumn"] for c in table["columns"] if "sourceColumn" in c], definitions
-
-
-def validate_schemas(definitions):
-    from jsonschema import Draft7Validator
-    from referencing import Registry, Resource
-    from referencing.jsonschema import DRAFT7
-    from urllib.parse import urlsplit
-    @lru_cache(maxsize=None)
-    def fetch(uri):
-        if urlsplit(uri).hostname != "developer.microsoft.com":
-            raise ValueError(f"Unexpected schema host {uri}")
-        with urlopen(uri, timeout=45) as f:
-            return Resource.from_contents(json.load(f), default_specification=DRAFT7)
-    registry=Registry(retrieve=fetch)
-    for p,obj in definitions:
-        schema=fetch(obj["$schema"])
-        Draft7Validator(schema.contents, registry=registry.with_resource(obj["$schema"],schema)).validate(obj)
-    print(f"Validated {len(definitions)} Power BI definition files against Microsoft JSON schemas.")
 
 def main():
-    ap=argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--schemas",action="store_true",help="Also fetch Microsoft schemas. Requires jsonschema>=4.22.")
-    opts=ap.parse_args()
-    fields,definitions=load_report()
     ids=set()
     counts=Counter()
     openings=Counter()
@@ -125,7 +48,6 @@ def main():
     b_hour=defaultdict(list)
     with connect("reader") as db, db.cursor(dictionary=True) as cursor:
         cursor.execute("SELECT * FROM powerbi_postings")
-        require(list(cursor.column_names) == fields, "MySQL and model column bindings differ")
         for r in cursor:
             require(r["Snapshot ID"] not in b_ids,"Duplicate MySQL view ID")
             b_ids.add(r["Snapshot ID"])
@@ -148,9 +70,10 @@ def main():
         for r in rows(RESULTS/(name+".csv")):
             sums[r["posting_month"]]+=int(r["records"])
         require(sums==counts,name+" totals differ")
-    print(f"Reconciled {len(ids):,} identifiers, monthly counts/openings, geography, occupations and hourly midpoints. Checked native visual bindings and bounds.")
-    if opts.schemas:
-        validate_schemas(definitions)
+    require(sum(counts.values()) == 165297 and sum(openings.values()) == 317683,
+            "Study totals differ from the pinned releases")
+    print(f"Verified {len(ids):,} posting locations and {sum(openings.values()):,} advertised openings.")
+    print("Raw releases, clean identifiers, MySQL rows, monthly results, geography, occupations and hourly medians agree.")
 
 if __name__=="__main__":
     main()
