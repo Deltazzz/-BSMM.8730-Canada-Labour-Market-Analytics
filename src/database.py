@@ -13,18 +13,21 @@ DATABASE = os.getenv("JOBBANK_MYSQL_DATABASE", "jobbank")
 
 
 def connect(role="loader"):
-    user = os.getenv(f"JOBBANK_{role.upper()}_USER", f"jobbank_{role}")
-    password = os.getenv(f"JOBBANK_{role.upper()}_PASSWORD")
-    if password is None and os.name == "nt" and HOST in ("localhost", "127.0.0.1") and PORT == 3307:
-        credential = Path(os.environ["LOCALAPPDATA"]) / "JobBankMySQL" / "instance" / f"jobbank_{role}.xml"
-        if user == f"jobbank_{role}" and credential.is_file():
-            password = subprocess.check_output(
-                ["powershell.exe", "-NoProfile", "-NonInteractive", "-Command",
-                 "(Import-Clixml -LiteralPath $env:JOBBANK_CREDENTIAL_FILE).GetNetworkCredential().Password"],
-                env={**os.environ, "JOBBANK_CREDENTIAL_FILE": str(credential)}, text=True,
-            ).rstrip("\r\n")
-    if password is None:
-        password = getpass.getpass(f"MySQL password for {user}: ")
+    if role == "reader":
+        user, password = "jobbank_reader", ""
+    else:
+        user = os.getenv("JOBBANK_LOADER_USER", "jobbank_loader")
+        password = os.getenv("JOBBANK_LOADER_PASSWORD")
+        if password is None and os.name == "nt" and HOST in ("localhost", "127.0.0.1") and PORT == 3307:
+            credential = Path(os.environ["LOCALAPPDATA"]) / "JobBankMySQL" / "instance" / "jobbank_loader.xml"
+            if user == "jobbank_loader" and credential.is_file():
+                password = subprocess.check_output(
+                    ["powershell.exe", "-NoProfile", "-NonInteractive", "-Command",
+                     "(Import-Clixml -LiteralPath $env:JOBBANK_CREDENTIAL_FILE).GetNetworkCredential().Password"],
+                    env={**os.environ, "JOBBANK_CREDENTIAL_FILE": str(credential)}, text=True,
+                ).rstrip("\r\n")
+        if password is None:
+            password = getpass.getpass(f"MySQL password for {user}: ")
     options = {}
     if os.getenv("JOBBANK_MYSQL_CA"):
         options.update(ssl_ca=os.environ["JOBBANK_MYSQL_CA"], ssl_verify_cert=True, ssl_verify_identity=True)
