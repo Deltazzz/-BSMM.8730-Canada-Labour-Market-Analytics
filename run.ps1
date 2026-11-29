@@ -1,20 +1,29 @@
+# Run the project from one Windows entry point. ServerHome optionally points to the MySQL
+# 8.4 installation directory containing bin. Python, MySQL, and verification run in order
+# so a failure stops dependent steps.
 [CmdletBinding()]
 param([string]$ServerHome)
 
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $false
+# Use a dedicated instance under the current Windows account. Keep its data and credentials
+# outside the project folder, with a fixed port matching the dashboard connection.
 $instance = Join-Path $env:LOCALAPPDATA 'JobBankMySQL\instance'
 $config = Join-Path $instance 'my.ini'
 $dataDir = Join-Path $instance 'data'
 $log = Join-Path $instance 'mysql.err'
 $port = 3307
 
+# Check native process exit codes explicitly across PowerShell versions. The Step label
+# identifies the operation if a subprocess fails.
 function Invoke-Checked {
     param([string]$Program, [string[]]$Arguments, [string]$Step)
     & $Program @Arguments
     if ($LASTEXITCODE -ne 0) { throw "$Step failed (exit $LASTEXITCODE)." }
 }
 
+# Prefer the Windows launcher when present, then check executable candidates on PATH. Skip
+# Store aliases and test the interpreter version directly.
 function Find-Python {
     foreach ($name in @('py.exe', 'python.exe', 'python3.exe')) {
         $prefix = @()
@@ -30,6 +39,8 @@ function Find-Python {
     throw 'Install Python 3.11 or later with the Windows py launcher or add Python to PATH.'
 }
 
+# Use a project virtual environment and its own pip. Invoking that interpreter directly
+# makes activation and the caller's global packages irrelevant.
 function Initialize-Python {
     $python = Join-Path $PSScriptRoot '.venv\Scripts\python.exe'
     if (!(Test-Path -LiteralPath $python)) {
@@ -40,6 +51,8 @@ function Initialize-Python {
     Invoke-Checked $python @('-m', 'pip', 'install', '-r', (Join-Path $PSScriptRoot 'requirements.txt')) 'Installing Python dependencies'
 }
 
+# Honor an explicit installation path first. Otherwise look at the saved basedir, PATH, and
+# common installation folders, then verify both binaries and the server edition.
 function Find-MySql {
     param([string]$RequestedHome)
     $candidates = @()
@@ -69,6 +82,8 @@ function Find-MySql {
     throw 'MySQL Community Server 8.4 was not found. Extract the Windows ZIP and pass -ServerHome with the directory containing bin\mysqld.exe.'
 }
 
+# Generate independent high-entropy passwords for root and the loader. Base64 keeps the
+# values safe to embed in the first-start SQL's quoted strings.
 function New-AccountPassword {
     $bytes = New-Object byte[] 32
     $rng = [Security.Cryptography.RandomNumberGenerator]::Create()
@@ -76,6 +91,8 @@ function New-AccountPassword {
     return [Convert]::ToBase64String($bytes)
 }
 
+# Read actual server settings after authenticating over TLS. An open TCP socket alone
+# cannot establish readiness or show which data directory owns the port.
 function Get-InstanceSettings {
     # A failed probe is expected while MySQL initializes. Keep the exit status and suppress connection diagnostics.
     $ErrorActionPreference = 'Continue'
@@ -83,6 +100,8 @@ function Get-InstanceSettings {
     if ($LASTEXITCODE -eq 0) { return ($result -split "\t") }
 }
 
+# Compare the returned settings in query order. Match the data and PID paths and require
+# loopback, secure transport, and a disabled X Plugin before changing any account or data.
 function Confirm-InstanceSettings {
     param([string[]]$Settings)
     $expectedDataPath = [IO.Path]::GetFullPath($dataDir).TrimEnd('\','/')
@@ -94,6 +113,8 @@ function Confirm-InstanceSettings {
     }
 }
 
+# Use the socket test only to identify a listener. The authenticated probe determines
+# whether the listener can be reused.
 function Test-LocalPort {
     $client = New-Object Net.Sockets.TcpClient
     try {
@@ -104,6 +125,8 @@ function Test-LocalPort {
     } finally { $client.Dispose() }
 }
 
+# Reuse a verified running instance, or start MySQL with this project's paths and security
+# settings. The initialization marker distinguishes first-start setup from later runs.
 function Start-JobBankMySql {
     $marker = Join-Path $instance 'initialized'
     $bootstrap = Join-Path $instance 'first-start.sql'
@@ -117,6 +140,8 @@ function Start-JobBankMySql {
         return
     }
 
+    # Write instance-specific defaults only on first setup. Explicit startup options
+    # enforce the project data path and local TLS settings when the server starts.
     if (!(Test-Path -LiteralPath $config)) {
         $settings = @('[mysqld]', ('basedir="' + $mysqlHome.Replace('\','/') + '"'),
             ('datadir="' + $dataDir.Replace('\','/') + '"'), ('log-error="' + $log.Replace('\','/') + '"'),
@@ -131,6 +156,8 @@ function Start-JobBankMySql {
         Write-Host 'Initializing the dedicated MySQL instance...'
         $rootPassword = New-AccountPassword
         $loaderPassword = New-AccountPassword
+        # Windows protects the exported credentials for this user. The bootstrap SQL is
+        # temporary and is removed after the authenticated first start succeeds.
         foreach ($account in @(@{User='root'; Password=$rootPassword}, @{User='jobbank_loader'; Password=$loaderPassword})) {
             $secure = ConvertTo-SecureString $account.Password -AsPlainText -Force
             [PSCredential]::new($account.User, $secure) | Export-Clixml -LiteralPath (Join-Path $instance ($account.User + '.xml'))
@@ -151,6 +178,8 @@ function Start-JobBankMySql {
     if (!(Test-Path -LiteralPath $marker)) { $arguments += "--init-file=""$bootstrap""" }
     Write-Host 'Starting MySQL and waiting for an authenticated TLS connection...'
     $server = Start-Process -FilePath $mysqld -ArgumentList $arguments -WindowStyle Hidden -PassThru
+    # Use a wall-clock deadline so startup retries stay bounded even when each connection
+    # attempt takes time. Surface early process exits with the MySQL log path.
     $timer = [Diagnostics.Stopwatch]::StartNew()
     while ($timer.Elapsed.TotalSeconds -lt 120) {
         if ($server.HasExited) { throw "MySQL exited during startup. See $log" }
@@ -171,6 +200,8 @@ function Start-JobBankMySql {
 
 $savedPassword = $env:MYSQL_PWD
 $lock = $null
+# Anchor child commands to the project directory even when invoked from elsewhere. Restore
+# the caller's directory and environment in the cleanup block.
 Push-Location -LiteralPath $PSScriptRoot
 try {
     $mysqlHome = Find-MySql $ServerHome
@@ -184,10 +215,14 @@ try {
     Initialize-Python
     $python = Join-Path $PSScriptRoot '.venv\Scripts\python.exe'
     [IO.Directory]::CreateDirectory($instance) | Out-Null
+    # Hold an exclusive lock through setup, load, and verification so simultaneous runner
+    # invocations cannot race on this instance.
     $lock = [IO.File]::Open((Join-Path $instance 'startup.lock'), 'OpenOrCreate', 'ReadWrite', 'None')
 
     Write-Host '[2/4] Starting the dedicated MySQL instance'
     Start-JobBankMySql
+    # Give the loader only the schema-scoped operations needed by the existing ETL. Keep
+    # administrative authentication separate from the Python subprocess.
     $loaderGrant = "GRANT SELECT, INSERT, DELETE, CREATE, DROP, REFERENCES, CREATE VIEW, SHOW VIEW ON jobbank.* TO 'jobbank_loader'@'localhost';"
     Invoke-Checked $mysql ($clientOptions + "--execute=$loaderGrant") 'Configuring the loader account'
     $readerCheck = "SELECT Host FROM mysql.user WHERE User='jobbank_reader' AND Host <> 'localhost';"
@@ -199,6 +234,8 @@ try {
     $env:MYSQL_PWD = $savedPassword
     Invoke-Checked $python @('src\pipeline.py', '--download') 'Data pipeline'
     $env:MYSQL_PWD = $rootPassword
+    # Apply the same localhost and TLS policy to new and existing readers. Grant view
+    # access only after the ETL creates the view. The final verifier uses this account.
     $readerSql = @(
         "CREATE USER IF NOT EXISTS 'jobbank_reader'@'localhost' IDENTIFIED BY '' REQUIRE SSL;",
         "ALTER USER 'jobbank_reader'@'localhost' IDENTIFIED BY '' REQUIRE SSL;",
