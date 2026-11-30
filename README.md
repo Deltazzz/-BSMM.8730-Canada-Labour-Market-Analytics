@@ -19,7 +19,7 @@
 
 ## Project overview
 
-This application analyzes Canadian Job Bank postings first advertised from August through October 2026. It tracks changes in posting volume and advertised openings across occupations, locations, and posting channels. It also examines advertised education, experience, pay, and work conditions. A source record represents one posting location and may advertise several openings. The three releases contain **165,297 posting locations** and **317,683 advertised openings**.
+This application uses Government of Canada Job Bank releases as its sole data source. It analyzes postings first advertised from August through October 2026, tracking posting volume and advertised openings across occupations, locations, and posting channels. It also examines advertised education, experience, pay, and work conditions. A source record represents one posting location and may advertise several openings. The three releases contain **165,297 posting locations** and **317,683 advertised openings**.
 
 - **Reproducible data preparation.** The Python pipeline checks each release against a pinned SHA-256 hash, validates record identifiers and date coverage, and produces cleaned records, a data dictionary, and audit files.
 - **SQL analysis and verification.** MySQL views summarize posting counts, response coverage, pay distributions, and work characteristics. The verifier reconciles raw and cleaned records, MySQL view rows, and key aggregates in the SQL exports.
@@ -32,7 +32,6 @@ The professor confirmed that a local application is sufficient for D.4.3 and tha
 | Dataset | Scope and use | Repository files |
 | --- | --- | --- |
 | [Government of Canada Job Bank](https://open.canada.ca/data/en/dataset/ea639e28-c0fc-48bf-b5dd-b8899bd43072) | Three English monthly releases. The published `.csv` files contain UTF-16 tab-separated records. They supply posting locations, openings, NOC, geography, qualifications, pay, and work conditions. | [August](data/raw/job-bank-open-data-all-job-postings-en-aug2026.csv) · [September](data/raw/job-bank-open-data-all-job-postings-en-sept2026.csv) · [October](data/raw/job-bank-open-data-all-job-postings-en-oct2026.csv) |
-| [Statistics Canada table 14-10-0287-01](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1410028701) | Monthly national unemployment rate, seasonally adjusted, for people aged 15 and older. Vector `2062815` provides national context at the month level. | [Dated fallback snapshot](data/reference/statcan-14100287-2026-11-06.json) |
 | Cleaned Job Bank dataset | The validated release set in UTF-8 with standardized fields, source identifiers, and derived measures. | [Cleaned records](data/clean/postings.csv) · [Data dictionary](data/clean/data_dictionary.csv) |
 
 ## Technology stack
@@ -81,13 +80,13 @@ The demonstration account connects over localhost with TLS and can read only `jo
 
 ## System Architecture
 
-`run.ps1` runs the backend on a local Windows workstation. Python checks and processes the pinned Job Bank releases and Statistics Canada context, loads MySQL, and exports the SQL analysis and audit files. The verifier reconciles those outputs with the original releases and the MySQL reporting view. Power BI Desktop reads that view when a user refreshes the report. GitHub hosts the project repository.
+`run.ps1` runs the backend on a local Windows workstation. Python checks and processes the pinned Job Bank releases, loads MySQL, and exports the SQL analysis and audit files. The verifier reconciles those outputs with the original releases and the MySQL reporting view. Power BI Desktop reads that view when a user refreshes the report. GitHub hosts the project repository.
 
 ![System architecture showing the external data and GitHub services, local Windows pipeline, MySQL analytics and Power BI Desktop](docs/system-architecture.png)
 
 ## Database Schema
 
-The physical ERD shows all 11 MySQL tables and their eight enforced foreign keys. `JobPosting` stores one row per posting location. `PostingQualification` links postings to education and experience terms, and `TimePeriod` provides the shared month key for postings and Statistics Canada observations.
+The physical ERD shows all nine MySQL tables and their six enforced foreign keys. `JobPosting` stores one row per posting location. `PostingQualification` links postings to education and experience terms, and `TimePeriod` holds the calendar month for each posting.
 
 The staging tables `postings` and `releases` have no declared foreign keys. The SQL joins them by `release_month`. Power BI reads the `jobbank.powerbi_postings` view.
 
@@ -100,10 +99,9 @@ The staging tables `postings` and `releases` have no declared foreign keys. The 
 | [`run.ps1`](run.ps1) and [`requirements.txt`](requirements.txt) | Windows execution entry point and pinned Python dependency. |
 | [`src/pipeline.py`](src/pipeline.py) | Pinned data acquisition, field normalization, upload to MySQL, and CSV exports. |
 | [`src/database.py`](src/database.py) | MySQL connection handling, staging schema creation, and batched loads. |
-| [`src/context_data.py`](src/context_data.py) | Statistics Canada retrieval, cached and dated fallback handling, and monthly observation loads. |
 | [`src/verify.py`](src/verify.py) | Independent checks of snapshot identifiers, monthly totals, geographic and occupation totals, and hourly pay medians. |
 | [`src/relational.sql`](src/relational.sql), [`src/integrate.sql`](src/integrate.sql), and [`src/analysis.sql`](src/analysis.sql) | Table definitions, integration of dimensions and posting facts, analytical views, and the Power BI reporting view. |
-| [`data/`](data/) | Raw releases, cleaned records and dictionary, and the dated Statistics Canada reference file. |
+| [`data/`](data/) | Raw Job Bank releases, cleaned records, and the data dictionary. |
 | `results/` | Generated analytical CSVs and run audits. |
 | [`powerbi/`](powerbi/) | The final Power BI Desktop report with its saved study data. |
 | [`docs/`](docs/) | Architecture and ERD exports and editable sources. |

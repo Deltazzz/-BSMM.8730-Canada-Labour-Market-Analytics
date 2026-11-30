@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="1070" viewBox="0 0 1500 1070" role="img" aria-labelledby="title description">
+<title id="title">Job Bank system architecture</title>
+<desc id="description">Public data and source control sit outside the Windows workstation. A PowerShell runner prepares Python and MySQL, runs the ETL and verifies its outputs. Power BI Desktop manually imports the reporting view from local MySQL.</desc>
+<defs>
+<marker id="data" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#37567C"/></marker>
+<marker id="control" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#687B95"/></marker>
+<marker id="git" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#846F9D"/></marker>
+</defs>
+<rect x="0" y="0" width="1500" height="1070" rx="0" fill="#F3F6FB" stroke="none"/>
+<rect x="0" y="0" width="1500" height="109" rx="0" fill="#102440" stroke="none"/>
+<text x="48" y="47" fill="#FFFFFF" font-family="Segoe UI, Arial, sans-serif" font-size="34" font-weight="700" text-anchor="start">Job Bank system architecture</text>
+<text x="48" y="79" fill="#D4E3F3" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start">Canada Labour Market Analytics · Implemented workflow</text>
+<text x="1452" y="48" fill="#A8C8E3" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" text-anchor="end">AUGUST–OCTOBER 2026</text>
+<rect x="32" y="124" width="1436" height="174" rx="10" fill="#E8EFF8" stroke="#D3DDEB"/>
+<text x="52" y="150" fill="#102440" font-family="Segoe UI, Arial, sans-serif" font-size="21" font-weight="700" text-anchor="start">Cloud and public online services</text>
+<rect x="52" y="164" width="490" height="119" rx="9" fill="#FFFFFF" stroke="#D3DDEB"/>
+<rect x="52" y="164" width="490" height="48" rx="9" fill="#234E81" stroke="none"/>
+<rect x="52" y="203" width="490" height="9" rx="0" fill="#234E81" stroke="none"/>
+<text x="68" y="195" fill="#FFFFFF" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="700" text-anchor="start">Government of Canada Job Bank</text>
+<text x="68" y="235" fill="#234E81" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" text-anchor="start">Open Government catalogue · sole data source</text>
+<text x="68" y="259" fill="#4E617A" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="400" text-anchor="start">Three pinned monthly CSV releases</text>
+<rect x="1044" y="164" width="403" height="119" rx="9" fill="#FFFFFF" stroke="#D3DDEB"/>
+<rect x="1044" y="164" width="403" height="48" rx="9" fill="#234E81" stroke="none"/>
+<rect x="1044" y="203" width="403" height="9" rx="0" fill="#234E81" stroke="none"/>
+<text x="1060" y="195" fill="#FFFFFF" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="700" text-anchor="start">GitHub</text>
+<text x="1060" y="235" fill="#234E81" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" text-anchor="start">Remote source repository</text>
+<text x="1060" y="259" fill="#4E617A" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="400" text-anchor="start">Version control for project files and documentation</text>
+<rect x="32" y="323" width="1436" height="648" rx="10" fill="#F8FAFD" stroke="#D3DDEB"/>
+<text x="52" y="351" fill="#102440" font-family="Segoe UI, Arial, sans-serif" font-size="21" font-weight="700" text-anchor="start">Local Windows workstation</text>
+<rect x="535" y="366" width="483" height="142" rx="9" fill="#FFFFFF" stroke="#D3DDEB"/>
+<rect x="535" y="366" width="483" height="48" rx="9" fill="#234E81" stroke="none"/>
+<rect x="535" y="405" width="483" height="9" rx="0" fill="#234E81" stroke="none"/>
+<text x="551" y="397" fill="#FFFFFF" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="700" text-anchor="start">PowerShell automation</text>
+<text x="551" y="437" fill="#234E81" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" text-anchor="start">run.ps1 · local entry point</text>
+<text x="551" y="461" fill="#4E617A" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="400" text-anchor="start">Prepares Python, starts MySQL, and configures access</text>
+<text x="551" y="483" fill="#4E617A" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="400" text-anchor="start">Runs the ETL and launches verification after the load</text>
+<rect x="1090" y="366" width="357" height="120" rx="9" fill="#FFFFFF" stroke="#D3DDEB"/>
+<rect x="1090" y="366" width="357" height="48" rx="9" fill="#234E81" stroke="none"/>
+<rect x="1090" y="405" width="357" height="9" rx="0" fill="#234E81" stroke="none"/>
+<text x="1106" y="397" fill="#FFFFFF" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="700" text-anchor="start">Local Git working copy</text>
+<text x="1106" y="437" fill="#234E81" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" text-anchor="start">Project source and documentation</text>
+<text x="1106" y="461" fill="#4E617A" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="400" text-anchor="start">Git clone, pull and push</text>
+<rect x="52" y="564" width="403" height="146" rx="9" fill="#FFFFFF" stroke="#D3DDEB"/>
+<rect x="52" y="564" width="403" height="48" rx="9" fill="#007A76" stroke="none"/>
+<rect x="52" y="603" width="403" height="9" rx="0" fill="#007A76" stroke="none"/>
+<text x="68" y="595" fill="#FFFFFF" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="700" text-anchor="start">Python ETL</text>
+<text x="68" y="635" fill="#007A76" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" text-anchor="start">src/pipeline.py · src/database.py</text>
+<text x="68" y="659" fill="#4E617A" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="400" text-anchor="start">Checks release hashes, cleans rows and loads MySQL</text>
+<text x="68" y="681" fill="#4E617A" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="400" text-anchor="start">Reuses the local Job Bank copies when available</text>
+<rect x="548" y="564" width="403" height="146" rx="9" fill="#FFFFFF" stroke="#D3DDEB"/>
+<rect x="548" y="564" width="403" height="48" rx="9" fill="#007A76" stroke="none"/>
+<rect x="548" y="603" width="403" height="9" rx="0" fill="#007A76" stroke="none"/>
+<text x="564" y="595" fill="#FFFFFF" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="700" text-anchor="start">MySQL 8.4</text>
+<text x="564" y="635" fill="#007A76" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" text-anchor="start">jobbank · 127.0.0.1:3307 · TLS</text>
+<text x="564" y="659" fill="#4E617A" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="400" text-anchor="start">Stores staging rows, normalized tables and views</text>
+<text x="564" y="681" fill="#4E617A" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="400" text-anchor="start">Executes analytics and serves the reporting view</text>
+<rect x="1044" y="564" width="403" height="146" rx="9" fill="#FFFFFF" stroke="#D3DDEB"/>
+<rect x="1044" y="564" width="403" height="48" rx="9" fill="#234E81" stroke="none"/>
+<rect x="1044" y="603" width="403" height="9" rx="0" fill="#234E81" stroke="none"/>
+<text x="1060" y="595" fill="#FFFFFF" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="700" text-anchor="start">SQL analytics</text>
+<text x="1060" y="635" fill="#234E81" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" text-anchor="start">relational.sql · integrate.sql · analysis.sql</text>
+<text x="1060" y="659" fill="#4E617A" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="400" text-anchor="start">Creates tables and loads dimensions and facts</text>
+<text x="1060" y="681" fill="#4E617A" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="400" text-anchor="start">Defines analytical views and powerbi_postings</text>
+<rect x="52" y="799" width="403" height="146" rx="9" fill="#FFFFFF" stroke="#D3DDEB"/>
+<rect x="52" y="799" width="403" height="48" rx="9" fill="#234E81" stroke="none"/>
+<rect x="52" y="838" width="403" height="9" rx="0" fill="#234E81" stroke="none"/>
+<text x="68" y="830" fill="#FFFFFF" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="700" text-anchor="start">Local project data</text>
+<text x="68" y="870" fill="#234E81" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" text-anchor="start">data/raw · data/clean · results</text>
+<text x="68" y="894" fill="#4E617A" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="400" text-anchor="start">Pinned releases and cleaned Job Bank postings</text>
+<text x="68" y="916" fill="#4E617A" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="400" text-anchor="start">Analytical CSV exports, data dictionary and audits</text>
+<rect x="548" y="799" width="403" height="146" rx="9" fill="#FFFFFF" stroke="#D3DDEB"/>
+<rect x="548" y="799" width="403" height="48" rx="9" fill="#234E81" stroke="none"/>
+<rect x="548" y="838" width="403" height="9" rx="0" fill="#234E81" stroke="none"/>
+<text x="564" y="830" fill="#FFFFFF" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="700" text-anchor="start">Data verification</text>
+<text x="564" y="870" fill="#234E81" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" text-anchor="start">src/verify.py · read-only database access</text>
+<text x="564" y="894" fill="#4E617A" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="400" text-anchor="start">Reconciles IDs, monthly counts and hourly medians</text>
+<text x="564" y="916" fill="#4E617A" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="400" text-anchor="start">Checks raw and clean data, SQL exports and the view</text>
+<rect x="1044" y="799" width="403" height="146" rx="9" fill="#FFFFFF" stroke="#D3DDEB"/>
+<rect x="1044" y="799" width="403" height="48" rx="9" fill="#007A76" stroke="none"/>
+<rect x="1044" y="838" width="403" height="9" rx="0" fill="#007A76" stroke="none"/>
+<text x="1060" y="830" fill="#FFFFFF" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="700" text-anchor="start">Power BI Desktop</text>
+<text x="1060" y="870" fill="#007A76" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" text-anchor="start">Job Bank - Redesigned.pbix · local report</text>
+<text x="1060" y="894" fill="#4E617A" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="400" text-anchor="start">Imports powerbi_postings on manual refresh</text>
+<text x="1060" y="916" fill="#4E617A" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="400" text-anchor="start">Uses the localhost-only, read-only jobbank_reader</text>
+<polyline points="146,283 146,305 339,305 339,564" fill="none" stroke="#37567C" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#data)"/>
+<text x="330" y="409" fill="#4E617A" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="700" text-anchor="end">HTTPS CSV</text>
+<polyline points="1236,283 1236,366" fill="none" stroke="#846F9D" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2 5" marker-start="url(#git)" marker-end="url(#git)"/>
+<text x="1245" y="326" fill="#846F9D" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="700" text-anchor="start">Version control</text>
+<polyline points="603,508 603,533 414,533 414,564" fill="none" stroke="#687B95" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 5" marker-end="url(#control)"/>
+<polyline points="777,508 777,564" fill="none" stroke="#687B95" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 5" marker-end="url(#control)"/>
+<text x="786" y="545" fill="#687B95" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="700" text-anchor="start">Starts and configures</text>
+<polyline points="455,638 548,638" fill="none" stroke="#37567C" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#data)"/>
+<text x="501" y="625" fill="#4E617A" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="700" text-anchor="middle">Loads rows</text>
+<polyline points="1044,638 951,638" fill="none" stroke="#37567C" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#data)"/>
+<text x="998" y="625" fill="#4E617A" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="700" text-anchor="middle">SQL scripts</text>
+<polyline points="113,710 113,799" fill="none" stroke="#37567C" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#data)"/>
+<text x="104" y="754" fill="#4E617A" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="700" text-anchor="end">Writes files</text>
+<polyline points="341,799 341,710" fill="none" stroke="#37567C" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#data)"/>
+<text x="350" y="754" fill="#4E617A" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="700" text-anchor="start">Cached releases</text>
+<polyline points="455,871 548,871" fill="none" stroke="#37567C" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#data)"/>
+<text x="501" y="857" fill="#4E617A" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="700" text-anchor="middle">File checks</text>
+<polyline points="749,710 749,799" fill="none" stroke="#37567C" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#data)"/>
+<text x="758" y="754" fill="#4E617A" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="700" text-anchor="start">Read-only view</text>
+<polyline points="900,710 900,740 1247,740 1247,799" fill="none" stroke="#37567C" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#data)"/>
+<text x="1108" y="727" fill="#4E617A" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="700" text-anchor="middle">TLS import · manual refresh</text>
+<text x="48" y="1007" fill="#234E81" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" text-anchor="start">FLOW LEGEND</text>
+<polyline points="170,1002 218,1002" fill="none" stroke="#37567C" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#data)"/>
+<text x="229" y="1007" fill="#4E617A" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="700" text-anchor="start">Data or SQL flow</text>
+<polyline points="456,1002 504,1002" fill="none" stroke="#687B95" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 5" marker-end="url(#control)"/>
+<text x="515" y="1007" fill="#4E617A" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="700" text-anchor="start">Local orchestration</text>
+<polyline points="750,1002 798,1002" fill="none" stroke="#846F9D" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2 5" marker-end="url(#git)"/>
+<text x="809" y="1007" fill="#4E617A" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="700" text-anchor="start">Git synchronization</text>
+<text x="48" y="1042" fill="#4E617A" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start">Sources  ·  run.ps1, src/, README.md and the configured Git remote</text>
+<text x="1452" y="1042" fill="#234E81" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" text-anchor="end">IMPLEMENTED SYSTEM</text>
+</svg>
