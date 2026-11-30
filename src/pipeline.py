@@ -7,7 +7,6 @@ import re
 from decimal import Decimal
 
 from database import connect, create_schema, reload, execute_file
-from context_data import statcan, load_context, TERMS
 from datetime import datetime, timezone
 import unicodedata
 from collections import Counter
@@ -22,6 +21,7 @@ from shutil import copyfileobj
 ROOT = Path(__file__).resolve().parents[1]
 RAW, CLEAN, RESULTS = (ROOT / k for k in ("data/raw", "data/clean", "results"))
 CATALOGUE = "https://open.canada.ca/data/dataset/ea639e28-c0fc-48bf-b5dd-b8899bd43072"
+JOB_BANK_TERMS = "https://www.jobbank.gc.ca/termsofuse-seeker.xhtml"
 # Each entry pairs a study month and filename abbreviation with the publisher's resource ID
 # and expected SHA-256. Pinning the bytes prevents a revised release from silently changing
 # the study.
@@ -250,8 +250,6 @@ def main():
     files = acquire(args.download)
     CLEAN.mkdir(parents=True, exist_ok=True)
     RESULTS.mkdir(exist_ok=True)
-    months = {month for month, *_ in files}
-    observations, series_url, stat_audit = statcan(months, args.download)
     with TemporaryDirectory(dir=ROOT) as td:
         tmp = Path(td)
         columns, expected = prepare(files, tmp)
@@ -268,7 +266,6 @@ def main():
             db.start_transaction()
             reload(cursor, tmp, columns)
             execute_file(cursor, ROOT / "src/integrate.sql")
-            load_context(cursor, observations, series_url)
             # Check that mandatory location and period joins preserved every posting.
             # Compare optional occupation and qualification links with the count of known
             # source values.
@@ -283,13 +280,11 @@ def main():
                 raise ValueError("Qualification or NOC mapping differs from known source values")
             csvout(tmp/"integration.csv", ["dimension","matched","eligible","all_records"],
                    [("NOC 2021",noc_matched,expected_noc,total),("Location",located,total,total),
-                    ("Month",dated,total,total),("Qualification links",links,links,total),
-                    ("StatCan months",len(observations),len(months),len(months))])
-            csvout(tmp/"statcan_context.csv", ["period","geography","unit","unemployment_rate","source_url"],
-                   [(m,"Canada","percent",v,series_url) for m,v in sorted(observations.items())])
+                    ("Month",dated,total,total),("Qualification links",links,links,total)])
+            # Keep the Job Bank source audit even though occupation pages are excluded
+            # from automated acquisition.
             csvout(tmp/"supplementary_sources.csv", ["source","status","url","sha256","retrieved_at","processed_at"],
-                   [("StatCan",stat_audit[0],series_url,stat_audit[1],stat_audit[2],datetime.now(timezone.utc).isoformat()),
-                    ("Job Bank occupation profiles","Skipped automated retrieval under published terms",TERMS,"","",datetime.now(timezone.utc).isoformat())])
+                   [("Job Bank occupation profiles","Skipped automated retrieval under published terms",JOB_BANK_TERMS,"","",datetime.now(timezone.utc).isoformat())])
             cursor.execute("SELECT COUNT(*), COUNT(DISTINCT snapshot_id) FROM postings")
             if cursor.fetchone() != (expected, expected):
                 raise ValueError("MySQL count or identifiers differ from the clean data")

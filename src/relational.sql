@@ -1,4 +1,4 @@
--- Define the normalized dimensions, posting facts, and source context tables. InnoDB
+-- Define the normalized dimensions, posting facts, and occupation text table. InnoDB
 -- supplies foreign-key checks and supports the transaction that replaces study facts.
 CREATE TABLE IF NOT EXISTS Occupation (
     occupation_id INT AUTO_INCREMENT PRIMARY KEY, noc_code CHAR(5) NOT NULL UNIQUE,
@@ -10,8 +10,8 @@ CREATE TABLE IF NOT EXISTS Location (
     location_id INT AUTO_INCREMENT PRIMARY KEY, natural_key BINARY(32) NOT NULL UNIQUE,
     province VARCHAR(80), city VARCHAR(255), economic_region VARCHAR(255)
 ) ENGINE=InnoDB;
--- Use a monthly key and calendar attributes so posting and survey records can refer to the
--- same period.
+-- Use a monthly key and calendar attributes so postings can be grouped by the month
+-- in which they were first advertised.
 CREATE TABLE IF NOT EXISTS TimePeriod (
     period_id CHAR(7) PRIMARY KEY, period_date DATE NOT NULL UNIQUE,
     calendar_year SMALLINT NOT NULL, calendar_month TINYINT NOT NULL
@@ -45,17 +45,4 @@ CREATE TABLE IF NOT EXISTS ScrapedJobText (
     scraped_text_id BIGINT AUTO_INCREMENT PRIMARY KEY, occupation_id INT NOT NULL,
     page_url VARCHAR(512) NOT NULL, description TEXT, duties TEXT, requirements TEXT, retrieved_at DATETIME NOT NULL,
     UNIQUE(occupation_id,page_url,retrieved_at), FOREIGN KEY (occupation_id) REFERENCES Occupation(occupation_id)
-) ENGINE=InnoDB;
--- Store survey series metadata once. Observations reference the series and period rather
--- than repeating national context on every posting.
-CREATE TABLE IF NOT EXISTS StatCanSeries (
-    series_id INT PRIMARY KEY, series_title VARCHAR(255) NOT NULL, geography VARCHAR(80) NOT NULL,
-    unit VARCHAR(20) NOT NULL, table_code VARCHAR(20) NOT NULL
-) ENGINE=InnoDB;
--- Allow one observation per series and month and retain the source URL for the value
--- loaded.
-CREATE TABLE IF NOT EXISTS StatCanObservation (
-    series_id INT NOT NULL, period_id CHAR(7) NOT NULL, value DECIMAL(9,3) NOT NULL, source_url TEXT NOT NULL,
-    PRIMARY KEY(series_id,period_id), FOREIGN KEY(series_id) REFERENCES StatCanSeries(series_id),
-    FOREIGN KEY(period_id) REFERENCES TimePeriod(period_id)
 ) ENGINE=InnoDB;
