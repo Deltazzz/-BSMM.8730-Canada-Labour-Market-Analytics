@@ -2,7 +2,7 @@
 
 **BSMM.8730 · D.4.3 Full Application Submission**
 
-[GitHub repository](https://github.com/Deltazzz/-BSMM.8730-Canada-Labour-Market-Analytics) · [Run the application](#set-up-and-run-on-windows) · [Open the Power BI report](powerbi/Job%20Bank%20-%20Redesigned.pbix) · [Browse the source](src/)
+[GitHub repository](https://github.com/Deltazzz/-BSMM.8730-Canada-Labour-Market-Analytics) · [Project Management Platform](https://github.com/users/Deltazzz/projects/2) · [Run the application](#set-up-and-run-on-windows) · [Open the Power BI report](powerbi/Job%20Bank%20-%20Redesigned.pbix) · [Browse the source](src/)
 
 ## Contents
 
