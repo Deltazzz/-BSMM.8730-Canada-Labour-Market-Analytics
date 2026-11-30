@@ -83,9 +83,7 @@ The demonstration account connects over localhost with TLS and can read only `jo
 
 `run.ps1` runs the backend on a local Windows workstation. Python checks and processes the pinned Job Bank releases and Statistics Canada context, loads MySQL, and exports the SQL analysis and audit files. The verifier reconciles those outputs with the original releases and the MySQL reporting view. Power BI Desktop reads that view when a user refreshes the report. GitHub hosts the project repository.
 
-![System architecture showing the external data and GitHub services, local Windows pipeline, MySQL analytics and Power BI Desktop](docs/system-architecture.svg)
-
-[Full-size SVG](docs/system-architecture.svg) · [High-resolution PNG](docs/system-architecture.png) · [Editable diagram source](docs/system-architecture.py)
+![System architecture showing the external data and GitHub services, local Windows pipeline, MySQL analytics and Power BI Desktop](docs/system-architecture.png)
 
 ## Database Schema
 
@@ -93,9 +91,7 @@ The physical ERD shows all 11 MySQL tables and their eight enforced foreign keys
 
 The staging tables `postings` and `releases` have no declared foreign keys. The SQL joins them by `release_month`. Power BI reads the `jobbank.powerbi_postings` view.
 
-![Crow’s Foot ERD for the Job Bank MySQL database](docs/database-schema.svg)
-
-[Full-size SVG](docs/database-schema.svg) · [High-resolution PNG](docs/database-schema.png) · [Editable diagram source](docs/database-schema.py)
+![Crow’s Foot ERD for the Job Bank MySQL database](docs/database-schema.png)
 
 ## Repository structure and source files
 
