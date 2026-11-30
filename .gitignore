@@ -10,3 +10,9 @@ first-start.sql
 *.log
 *.pid
 *.tmp
+
+# Publish diagram images and the final report. Keep working files local.
+/docs/*
+!/docs/*.png
+/powerbi/*
+!/powerbi/Job Bank - Redesigned.pbix

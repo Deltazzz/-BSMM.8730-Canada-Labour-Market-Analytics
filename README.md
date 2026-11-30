@@ -103,8 +103,8 @@ The staging tables `postings` and `releases` have no declared foreign keys. The 
 | [`src/relational.sql`](src/relational.sql), [`src/integrate.sql`](src/integrate.sql), and [`src/analysis.sql`](src/analysis.sql) | Table definitions, integration of dimensions and posting facts, analytical views, and the Power BI reporting view. |
 | [`data/`](data/) | Raw Job Bank releases, cleaned records, and the data dictionary. |
 | `results/` | Generated analytical CSVs and run audits. |
-| [`powerbi/`](powerbi/) | The final Power BI Desktop report with its saved study data. |
-| [`docs/`](docs/) | Architecture and ERD exports and editable sources. |
+| [`powerbi/`](powerbi/) | [Final Power BI Desktop report](powerbi/Job%20Bank%20-%20Redesigned.pbix) with saved study data. |
+| [`docs/`](docs/) | PNG diagrams for the system architecture and database schema. |
 
 ## Troubleshooting
 
